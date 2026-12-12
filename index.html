@@ -1799,9 +1799,17 @@
         shortContainer.classList.add('hidden');
         optContainer.className = q.type === 'ox' ? 'grid grid-cols-2 gap-4' : 'grid grid-cols-1 sm:grid-cols-2 gap-3';
         const displayOptions = q.type === 'mc' ? shuffleArray(q.options) : q.options;
+        const circledNums = ['①', '②', '③', '④', '⑤'];
         optContainer.innerHTML = displayOptions.map((opt, idx) => {
-          const prefix = q.type === 'ox' ? (opt === 'O' ? '⭕ ' : '❌ ') : `${idx + 1}. `;
-          return `<button type="button" data-answer="${escapeHtml(opt)}" class="option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white font-bold text-slate-800 ${q.type === 'ox' ? 'text-center text-2xl py-6' : 'text-sm sm:text-base'}">${prefix}${escapeHtml(opt)}</button>`;
+          if (q.type === 'ox') {
+            const icon = opt === 'O' ? '⭕' : '❌';
+            return `<button type="button" data-answer="${escapeHtml(opt)}" class="option-btn w-full p-5 rounded-2xl border-2 border-slate-200 bg-white font-black text-slate-800 flex items-center justify-center gap-3 text-2xl py-6"><span>${icon}</span><span>${escapeHtml(opt)}</span></button>`;
+          }
+          const badgeNum = circledNums[idx] || String(idx + 1);
+          return `<button type="button" data-answer="${escapeHtml(opt)}" class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-800 flex items-center gap-3.5">
+            <span class="opt-badge w-9 h-9 rounded-xl bg-sky-100 text-sky-800 border border-sky-200 font-black text-base flex items-center justify-center shrink-0">${badgeNum}</span>
+            <span class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug break-keep">${escapeHtml(opt)}</span>
+          </button>`;
         }).join('');
 
         optContainer.querySelectorAll('button').forEach(btn => {
@@ -1859,12 +1867,21 @@
       optButtons.forEach(btn => {
         btn.disabled = true;
         const val = btn.getAttribute('data-answer');
+        const badge = btn.querySelector('.opt-badge');
         if (val === q.answer) {
           btn.classList.remove('border-slate-200', 'bg-white');
           btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+          if (badge) {
+            badge.classList.remove('bg-sky-100', 'text-sky-800', 'border-sky-200');
+            badge.classList.add('bg-emerald-500', 'text-white', 'border-emerald-500');
+          }
         } else if (btn === clickedBtn && !isCorrect) {
           btn.classList.remove('border-slate-200', 'bg-white');
           btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+          if (badge) {
+            badge.classList.remove('bg-sky-100', 'text-sky-800', 'border-sky-200');
+            badge.classList.add('bg-rose-500', 'text-white', 'border-rose-500');
+          }
         } else {
           btn.classList.add('opacity-55');
         }
